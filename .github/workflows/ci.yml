@@ -88,7 +88,10 @@ jobs:
             -- *.test.js
 
           # Copy outputs and gracefully handle if tests don't produce them out of the box
-          cp lcov.info ../../test-results/lcov.info || true
+          if [ -f lcov.info ]; then
+            # Node writes paths relative to this directory; Sonar scans from the repository root.
+            sed 's|^SF:|SF:scripts/supplier-register/|' lcov.info > ../../test-results/lcov.info
+          fi
           cp junit.xml ../../test-results/test-results.xml || true
 
       - name: Upload test reports
@@ -147,11 +150,15 @@ jobs:
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@713881670b6b3676cda39549040e2d88c70d582e # v8.2.0
-        if: github.actor != 'dependabot[bot]'
+        if: |
+          !cancelled() && steps.results-check.outcome == 'success' &&
+          github.actor != 'dependabot[bot]' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_N3 }}
         with:
           args: >
+            -Dsonar.qualitygate.wait=true
             ${{ steps.results-check.outputs.sonar-args }}
 
       - name: Publish Test Results
