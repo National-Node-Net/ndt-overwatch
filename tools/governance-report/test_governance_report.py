@@ -235,7 +235,8 @@ class ActivityTests(unittest.TestCase):
     def test_governance_repositories_count_human_ospo_and_governance_files(self):
         scanner = self.scanner()
         self.assertEqual(scanner.governance_activity_repositories,
-                         {'ospo-resources', 'ndt-overwatch', 'private-ospo-resources'})
+                         {'archetypes', 'private-repository-archetypes', 'ospo-resources',
+                          'ndt-overwatch', 'private-ospo-resources'})
         for name in scanner.governance_activity_repositories:
             for message in ('feat(OSPO): update policy', 'fix(ci): pin workflow actions'):
                 with self.subTest(repository=name, message=message):
@@ -634,6 +635,7 @@ class OtherCheckTests(unittest.TestCase):
             with self.subTest(branch=branch):
                 activity = {'activityBranch': branch, 'latestHumanCommit': commit(22),
                             'latestApplicationCommit': commit(70),
+                            'includeGovernanceActivity': True,
                             'develop': {'target': {}} if branch == 'develop' else None}
                 def api(endpoint, **kwargs):
                     if '/git/trees/' in endpoint:
@@ -649,6 +651,7 @@ class OtherCheckTests(unittest.TestCase):
                     entry = scanner.scan(repo, gr.check_secret_scan(0))
                 self.assertEqual(entry['activity'], {
                     'branch': branch,
+                    'include_governance_activity': True,
                     'last_commit_at': iso(22),
                     'last_application_commit_at': iso(70),
                 })

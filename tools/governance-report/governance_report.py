@@ -761,6 +761,7 @@ class Scanner:
         latest_application = activity.get('latestApplicationCommit') or {}
         entry['activity'] = {
             'branch': activity.get('activityBranch', default),
+            'include_governance_activity': activity.get('includeGovernanceActivity', False),
             'last_commit_at': latest.get('committedDate'),
             'last_application_commit_at': latest_application.get('committedDate'),
         }

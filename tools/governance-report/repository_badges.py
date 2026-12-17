@@ -138,7 +138,8 @@ def _activity(repository, completed_at):
     activity = repository.get('activity')
     if not isinstance(activity, dict) or activity.get('branch') != 'develop':
         return 'unknown'
-    committed_at = _timestamp(activity.get('last_application_commit_at'))
+    timestamp_key = 'last_commit_at' if activity.get('include_governance_activity') is True else 'last_application_commit_at'
+    committed_at = _timestamp(activity.get(timestamp_key))
     if committed_at is None or committed_at > completed_at:
         return 'unknown'
     age = (completed_at - committed_at).days

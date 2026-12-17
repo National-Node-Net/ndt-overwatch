@@ -32,6 +32,8 @@ def make_repository(name='public-repo', visibility='public'):
         'checks': {key: {'status': gr.OK} for key, _title in gr.COLUMNS},
         'activity': {
             'branch': 'develop',
+            'include_governance_activity': False,
+            'last_commit_at': timestamp(NOW - timedelta(days=12)),
             'last_application_commit_at': timestamp(NOW - timedelta(days=12)),
         },
     }
@@ -190,6 +192,24 @@ class ActivityBadgeTests(unittest.TestCase):
         self.assertEqual(badge_color(badges['develop-activity.svg']), rb.GRAY)
         self.assertEqual(badge_value(badges['develop-activity.svg']), '181 days')
         self.assertEqual(badge_value(badges['ospo-compliance.svg']), 'pass')
+
+    def test_governance_activity_exceptions_use_governance_inclusive_commit_age(self):
+        for name in ('archetypes', 'private-repository-archetypes', 'ospo-resources',
+                     'ndt-overwatch', 'private-ospo-resources'):
+            with self.subTest(repository=name):
+                repository = make_repository(name)
+                repository['activity']['include_governance_activity'] = True
+                repository['activity']['last_commit_at'] = timestamp(NOW - timedelta(days=12))
+                repository['activity']['last_application_commit_at'] = timestamp(NOW - timedelta(days=274))
+                badge = rb.generate_badges(make_report([repository]), NOW)[name]['develop-activity.svg']
+                self.assertEqual(badge_value(badge), '12 days')
+
+    def test_regular_repositories_keep_application_commit_age(self):
+        repository = make_repository('ordinary-repository')
+        repository['activity']['last_commit_at'] = timestamp(NOW - timedelta(days=12))
+        repository['activity']['last_application_commit_at'] = timestamp(NOW - timedelta(days=274))
+        badge = rb.generate_badges(make_report([repository]), NOW)[repository['name']]['develop-activity.svg']
+        self.assertEqual(badge_value(badge), '274 days')
 
     def test_activity_only_processing_error_does_not_change_compliance(self):
         repository = make_repository()
