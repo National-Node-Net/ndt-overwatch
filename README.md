@@ -2,6 +2,7 @@
 
 Immutable overviews for completed scans.
 
+- [2026-12-18 / run-50270246809-attempt-2](snapshots/2026-12-18/run-50270246809-attempt-2/README.md)
 - [2026-12-17 / run-50074828466-attempt-2](snapshots/2026-12-17/run-50074828466-attempt-2/README.md)
 - [2026-12-17 / run-50074775512-attempt-1](snapshots/2026-12-17/run-50074775512-attempt-1/README.md)
 - [2026-12-17 / run-46020183018-attempt-2](snapshots/2026-12-17/run-46020183018-attempt-2/README.md)
