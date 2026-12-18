@@ -1,5 +1,7 @@
 # README
 
+[![SonarQube Cloud](https://sonarcloud.io/images/project_badges/sonarcloud-light.svg)](https://sonarcloud.io/summary/new_code?id=National-Node-Net_ndt-overwatch)
+
 **Repository:** `ndt-overwatch`  
 **Description:** `The ndt-overwatch repository serves as the central hub for executing organisation-wide automations across the National Digital Twin Programme (NDTP). It houses automated workflows and scripts designed to enforce governance standards, gather compliance metrics, and streamline administrative tasks.`  
 **SPDX-License-Identifier:** `Apache-2.0 AND OGL-UK-3.0`
