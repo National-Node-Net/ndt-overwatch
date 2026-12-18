@@ -46,8 +46,12 @@ STATUS_COLORS = {OK: '#1a7f37', WARN: '#9a6700', FAIL: '#cf222e', NA: '#6e7781',
 STATUS_ICON_REF = os.environ.get('STATUS_ICON_REF') or 'main'
 if not re.fullmatch(r'[A-Za-z0-9._/-]+', STATUS_ICON_REF) or '..' in STATUS_ICON_REF:
     raise SystemExit(f'Invalid STATUS_ICON_REF: {STATUS_ICON_REF!r}')
+# GitHub Actions sets GITHUB_REPOSITORY; local runs get placeholder icon links.
+STATUS_ICON_REPOSITORY = os.environ.get('GITHUB_REPOSITORY') or 'local/ndt-overwatch'
+if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+', STATUS_ICON_REPOSITORY) or '..' in STATUS_ICON_REPOSITORY:
+    raise SystemExit(f'Invalid GITHUB_REPOSITORY: {STATUS_ICON_REPOSITORY!r}')
 STATUS_BADGE_BASE_URL = (
-    f'https://raw.githubusercontent.com/National-Node-Net/ndt-overwatch/{STATUS_ICON_REF}/.github/badges'
+    f'https://raw.githubusercontent.com/{STATUS_ICON_REPOSITORY}/{STATUS_ICON_REF}/.github/badges'
 )
 STATUS_BADGE_FILES = {
     OK: 'status-ok.svg',
@@ -1164,7 +1168,7 @@ def render_markdown(report):
         '- **Pull request template:** `.github/PULL_REQUEST_TEMPLATE.md`.',
         '- **Issue templates:** `.github/ISSUE_TEMPLATE/bug_report.md` and `.github/ISSUE_TEMPLATE/feature_request.md`.',
         '- **OSPO workflow synchronization:** compares each repository\'s scanned branch byte for byte with the workflow manifest '
-        'and workflow files on `National-Node-Net/ospo-resources` `develop`. Per-repository badge scans currently require `develop`; '
+        f'and workflow files on `{report["organisation"]}/ospo-resources` `develop`. Per-repository badge scans currently require `develop`; '
         'repository settings, releases, and pull requests are repository-wide rather than branch-specific.',
         '- **Dependabot Actions auto-merge workflow result:** checks the latest run conclusion for '
         '`.github/workflows/auto-merge-dependabot-pull-requests.yml`. PASS means no run exists, or the latest run succeeded or was skipped; '
@@ -1298,7 +1302,7 @@ def render_html(report):
         '<li><strong>AI use:</strong> no AI/LLM is used.</li>',
         '</ul>',
         '<h3>OSPO workflow synchronization</h3><p>Compares each repository\'s scanned branch byte for byte with the workflow '
-        'manifest and workflow files on <code>National-Node-Net/ospo-resources</code> <code>develop</code>. '
+        f'manifest and workflow files on <code>{esc(report["organisation"])}/ospo-resources</code> <code>develop</code>. '
         'Per-repository badge scans currently require <code>develop</code>; repository settings, releases, and pull requests are repository-wide.</p>',
         '</body></html>',
     ])
